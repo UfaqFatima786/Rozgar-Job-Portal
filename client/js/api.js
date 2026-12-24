@@ -79,7 +79,6 @@ export async function api(path, { method = 'GET', body, raw = false, retry = tru
   return json.data !== undefined ? json.data : json;
 }
 
-// Uploads a file via ImageKit (when configured) or falls back to local/temp validated endpoint
 export async function uploadFileWithAuth(file) {
   const authInfo = await api('/uploads/auth', { method: 'POST' });
   if (authInfo && authInfo.enabled && authInfo.signature && authInfo.publicKey) {
@@ -109,7 +108,6 @@ export async function uploadFileWithAuth(file) {
         };
       }
     } catch {
-      // Fall back to validated local upload endpoint if ImageKit network call fails
     }
   }
 

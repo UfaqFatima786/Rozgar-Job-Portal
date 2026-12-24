@@ -63,7 +63,6 @@ export async function initParticles(theme = 'light') {
       },
     });
   } catch (e) {
-    // Non-fatal if tsParticles fails to load
   }
 }
 

@@ -35,7 +35,7 @@ const S = {
   limit: 8,
   totalPages: 1,
   jobs: [],
-  authMode: 'login', // 'login' | 'register' | 'forgot' | 'reset' | 'verify'
+  authMode: 'login', 
   applyId: null,
   wsTab: null,
   selectedJobId: null,
@@ -51,7 +51,6 @@ function toast(m) {
 const open = (d) => fx.openDialog($(d));
 const close = (d) => fx.closeDialog($(d));
 
-/* ---------- Theme & tsParticles ---------- */
 function setTheme(m) {
   document.documentElement.dataset.theme = m;
   $('#theme').textContent = m === 'dark' ? '☀️' : '🌙';
@@ -59,17 +58,16 @@ function setTheme(m) {
 }
 (() => {
   let m = null;
-  try { m = localStorage.getItem('theme'); } catch (e) {}
+  try { m = localStorage.getItem('theme'); } catch (e) { }
   setTheme(m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 })();
 $('#theme').onclick = () => {
   const m = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   setTheme(m);
   fx.spin($('#theme'));
-  try { localStorage.setItem('theme', m); } catch (e) {}
+  try { localStorage.setItem('theme', m); } catch (e) { }
 };
 
-/* ---------- Views & Router ---------- */
 function showView(viewId) {
   ['#viewHome', '#viewCompanies', '#viewCompanyDetail', '#viewJobDetail', '#viewHelp', '#viewWorkspace', '#viewDenied', '#viewNotFound'].forEach((id) => {
     const el = $(id);
@@ -152,12 +150,11 @@ function wsContext() {
   };
 }
 
-/* ---------- Categories & Jobs Search ---------- */
 async function loadCategories() {
   try {
     const rows = await api('/jobs/categories');
     if (Array.isArray(rows) && rows.length) S.categories = rows.map((r) => r.name);
-  } catch {}
+  } catch { }
   renderCats();
 }
 
@@ -304,10 +301,9 @@ async function loadStats() {
   try {
     const s = await api('/stats');
     document.querySelectorAll('[data-count]').forEach((el) => fx.countUp(el, s[el.dataset.count] || 0));
-  } catch {}
+  } catch { }
 }
 
-/* ---------- Job Details & Companies ---------- */
 async function loadJobDetail(id) {
   const view = $('#viewJobDetail');
   view.innerHTML = '<div class="ws-card">Loading job details...</div>';
@@ -433,7 +429,6 @@ function renderHelpDemos() {
     </div>`).join('');
 }
 
-/* ---------- Auth & Session ---------- */
 async function fetchMe() {
   if (!hasToken()) { S.user = null; return; }
   try {
@@ -593,7 +588,7 @@ $('#fAuth').onsubmit = async (e) => {
 };
 
 async function logout() {
-  try { if (hasToken()) await api('/auth/logout', { method: 'POST', body: {} }); } catch {}
+  try { if (hasToken()) await api('/auth/logout', { method: 'POST', body: {} }); } catch { }
   clearTokens();
   S.user = null;
   S.wsTab = null;
@@ -604,7 +599,6 @@ async function logout() {
 }
 $('#navLogout').onclick = logout;
 
-/* ---------- Notifications & Messages ---------- */
 async function loadNotificationsCount() {
   if (!S.user) return;
   try {
@@ -612,7 +606,7 @@ async function loadNotificationsCount() {
     const b = $('#notifBadge');
     b.textContent = d.unreadCount;
     b.hidden = !d.unreadCount;
-  } catch {}
+  } catch { }
 }
 
 async function openNotifications() {
@@ -690,7 +684,6 @@ $('#fSendMsg').onsubmit = async (e) => {
   await openMessages(S.activeConvId);
 };
 
-/* ---------- Post / Edit Job, Onboard Company, Apply, Report ---------- */
 function openPostDialog(jobToEdit = null) {
   if (!S.user) {
     openAuth('login');
@@ -857,8 +850,6 @@ $('#fReport').onsubmit = async (e) => {
     $('#repErr').textContent = err.message;
   }
 };
-
-/* ---------- Global Click Delegation & Filter Listeners ---------- */
 document.addEventListener('click', async (e) => {
   const t = e.target;
   try {
@@ -978,7 +969,7 @@ $('#saveAlertBtn').onclick = async () => {
 $('#coSearch').addEventListener('input', () => loadCompanies());
 $('#coIndustry').addEventListener('change', () => loadCompanies());
 
-/* ---------- Start ---------- */
+
 (async function start() {
   await loadCategories();
   await fetchMe();

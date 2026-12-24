@@ -52,7 +52,6 @@ function canCompanyAccessApp(user, appRow) {
   return false;
 }
 
-// GET /candidate/applications — Candidate lists own applications
 router.get('/candidate/applications', auth(), requireRoles('candidate'), (req, res) => {
   const rows = db.prepare(`
     SELECT a.id, a.job_id, a.name, a.email, a.resume_id, a.resume_url, a.resume_name,
@@ -67,7 +66,6 @@ router.get('/candidate/applications', auth(), requireRoles('candidate'), (req, r
   return ok(res, rows);
 });
 
-// GET /jobs/:jobId/applications — Company staff lists applicants for a job with filters
 router.get('/jobs/:jobId/applications', auth(), requireRoles('company_admin', 'recruiter', 'hiring_manager', 'super_admin'), (req, res) => {
   const jobId = parseId(req.params.jobId);
   if (!jobId) return fail(res, 400, 'Invalid job ID.');
@@ -98,7 +96,6 @@ router.get('/jobs/:jobId/applications', auth(), requireRoles('company_admin', 'r
   })));
 });
 
-// GET /applications/:id — Candidate owner OR authorized company staff (strips internal notes & feedback for candidate!)
 router.get('/applications/:id', auth(), (req, res) => {
   const appId = parseId(req.params.id);
   if (!appId) return fail(res, 400, 'Invalid application ID.');
@@ -160,7 +157,6 @@ router.get('/applications/:id', auth(), (req, res) => {
   return ok(res, result);
 });
 
-// PATCH /applications/:id/status — Move application through permitted pipeline stages
 router.patch('/applications/:id/status', auth(), requireRoles('company_admin', 'recruiter', 'hiring_manager', 'super_admin'), (req, res) => {
   const appId = parseId(req.params.id);
   const newStatus = sanitizeText(req.body.status, 40);
@@ -180,7 +176,6 @@ router.patch('/applications/:id/status', auth(), requireRoles('company_admin', '
     return fail(res, 403, 'You cannot update applications from another company.');
   }
 
-  // Hiring Manager allowed stages check
   if (req.user.role === 'hiring_manager' && !['Shortlisted', 'Interview', 'Assessment', 'Offered', 'Hired', 'Rejected'].includes(newStatus)) {
     return fail(res, 403, 'Hiring Manager cannot move to that stage.');
   }
@@ -224,7 +219,6 @@ router.patch('/applications/:id/status', auth(), requireRoles('company_admin', '
   return ok(res, { id: appId, previousStatus, status: newStatus }, `Application moved to ${newStatus}.`);
 });
 
-// POST /applications/:id/notes — Internal hiring note (never exposed to candidate!)
 router.post('/applications/:id/notes', auth(), requireRoles('company_admin', 'recruiter', 'hiring_manager'), (req, res) => {
   const appId = parseId(req.params.id);
   const note = sanitizeText(req.body.note, 2000);
@@ -254,7 +248,6 @@ router.post('/applications/:id/notes', auth(), requireRoles('company_admin', 're
   }, 'Internal note added.', 201);
 });
 
-// POST /applications/:id/withdraw — Candidate owner withdraws application if policy allows
 router.post('/applications/:id/withdraw', auth(), requireRoles('candidate'), (req, res) => {
   const appId = parseId(req.params.id);
   if (!appId) return fail(res, 400, 'Invalid application ID.');
@@ -286,7 +279,6 @@ router.post('/applications/:id/withdraw', auth(), requireRoles('candidate'), (re
   return ok(res, { id: appId, status: 'Withdrawn' }, 'Application withdrawn.');
 });
 
-// GET /applications/:id/timeline — Permitted application event history
 router.get('/applications/:id/timeline', auth(), (req, res) => {
   const appId = parseId(req.params.id);
   if (!appId) return fail(res, 400, 'Invalid application ID.');

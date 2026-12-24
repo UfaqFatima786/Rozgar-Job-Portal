@@ -67,7 +67,6 @@ function verifyRefreshToken(token) {
   return jwt.verify(token, REFRESH_SECRET);
 }
 
-// auth(true) requires valid JWT; auth(false) optionally attaches user when present
 const auth = (required = true) => (req, res, next) => {
   const h = req.headers.authorization || '';
   if (h.startsWith('Bearer ')) {
@@ -97,7 +96,6 @@ const requireRoles = (...allowed) => (req, res, next) => {
   next();
 };
 
-// Backward-compatible helper used by legacy routes if needed
 const role = (r) => {
   if (r === 'admin') return requireRoles('super_admin');
   if (r === 'employer') return requireRoles('company_admin', 'recruiter');

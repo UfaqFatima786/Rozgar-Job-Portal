@@ -3,7 +3,6 @@ const db = require('../db');
 const { auth, requireRoles } = require('../middleware/auth');
 const { ok, fail, parseId, parseJson, sanitizeText, auditLog, notify, matchJobAlertsForJob } = require('../utils/helpers');
 
-// GET /admin/companies/pending (plus optional ?status=all)
 router.get('/companies/pending', auth(), requireRoles('super_admin'), (req, res) => {
   const status = sanitizeText(req.query.status || 'pending', 30);
   const rows = status === 'all'
@@ -26,7 +25,6 @@ router.get('/companies/pending', auth(), requireRoles('super_admin'), (req, res)
   })));
 });
 
-// PATCH /admin/companies/:id/verification — Approve / reject / suspend company
 router.patch('/companies/:id/verification', auth(), requireRoles('super_admin'), (req, res) => {
   const companyId = parseId(req.params.id);
   const status = String(req.body.status || req.body.verificationStatus || '').trim();
@@ -81,7 +79,6 @@ router.patch('/companies/:id/verification', auth(), requireRoles('super_admin'),
   return ok(res, { id: companyId, verificationStatus: status, reason }, `Company marked ${status}.`);
 });
 
-// GET /admin/jobs/reported
 router.get('/jobs/reported', auth(), requireRoles('super_admin'), (req, res) => {
   const rows = db.prepare(`
     SELECT r.*, j.title AS job_title, j.company, j.status AS job_status, u.name AS reporter_name, u.email AS reporter_email
@@ -93,7 +90,6 @@ router.get('/jobs/reported', auth(), requireRoles('super_admin'), (req, res) => 
   return ok(res, rows);
 });
 
-// GET /admin/jobs/pending — Jobs awaiting moderation approval
 router.get('/jobs/pending', auth(), requireRoles('super_admin'), (req, res) => {
   const rows = db.prepare(`
     SELECT j.*, c.verification_status
@@ -104,7 +100,6 @@ router.get('/jobs/pending', auth(), requireRoles('super_admin'), (req, res) => {
   return ok(res, rows);
 });
 
-// PATCH /admin/jobs/:id/moderation — Approve, reject, hide (archive), or restore a job
 router.patch('/jobs/:id/moderation', auth(), requireRoles('super_admin'), (req, res) => {
   const jobId = parseId(req.params.id);
   const action = String(req.body.action || '').trim().toLowerCase();
@@ -157,7 +152,7 @@ router.patch('/jobs/:id/moderation', auth(), requireRoles('super_admin'), (req, 
   return ok(res, { id: jobId, status: nextStatus, reason }, `Job ${action}d.`);
 });
 
-// GET /admin/users
+
 router.get('/users', auth(), requireRoles('super_admin'), (req, res) => {
   const search = sanitizeText(req.query.search || '', 100).toLowerCase();
   const roleFilter = sanitizeText(req.query.role || '', 40);
@@ -174,7 +169,6 @@ router.get('/users', auth(), requireRoles('super_admin'), (req, res) => {
   return ok(res, rows);
 });
 
-// GET /admin/audit-logs
 router.get('/audit-logs', auth(), requireRoles('super_admin'), (req, res) => {
   const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
   const rows = db.prepare(`
@@ -185,7 +179,6 @@ router.get('/audit-logs', auth(), requireRoles('super_admin'), (req, res) => {
   return ok(res, rows.map((r) => ({ ...r, metadata: parseJson(r.metadata, {}) })));
 });
 
-// Categories & Skills management
 router.post('/categories', auth(), requireRoles('super_admin'), (req, res) => {
   const name = sanitizeText(req.body.name, 60);
   const skills = Array.isArray(req.body.skills)
@@ -206,7 +199,6 @@ router.delete('/categories/:id', auth(), requireRoles('super_admin'), (req, res)
   return ok(res, { deleted: true }, 'Category removed.');
 });
 
-// Platform settings
 router.get('/settings', auth(), requireRoles('super_admin'), (req, res) => {
   const rows = db.prepare('SELECT key, value FROM platform_settings').all();
   const obj = {};
@@ -229,7 +221,6 @@ router.patch('/settings', auth(), requireRoles('super_admin'), (req, res) => {
   return ok(res, obj, 'Platform settings updated.');
 });
 
-// Legacy /api/admin/dashboard compatibility
 router.get('/dashboard', auth(), requireRoles('super_admin'), (req, res) => {
   const now = Date.now();
   const today = new Date(now);

@@ -3,7 +3,6 @@ const db = require('../db');
 const { auth, requireRoles } = require('../middleware/auth');
 const { ok, fail, parseId, parseJson, sanitizeText } = require('../utils/helpers');
 
-// GET /candidate/saved-jobs
 router.get('/candidate/saved-jobs', auth(), requireRoles('candidate'), (req, res) => {
   const rows = db.prepare(`
     SELECT j.*, s.created_at AS saved_at,
@@ -24,7 +23,6 @@ router.get('/candidate/saved-jobs', auth(), requireRoles('candidate'), (req, res
   })));
 });
 
-// POST /job-alerts
 router.post('/job-alerts', auth(), requireRoles('candidate'), (req, res) => {
   const name = sanitizeText(req.body.name || 'Custom Job Alert', 100);
   const keywords = sanitizeText(req.body.keywords || '', 120);
@@ -50,13 +48,11 @@ router.post('/job-alerts', auth(), requireRoles('candidate'), (req, res) => {
   return ok(res, { ...created, isActive: !!created.is_active }, 'Job alert created.', 201);
 });
 
-// GET /job-alerts
 router.get('/job-alerts', auth(), requireRoles('candidate'), (req, res) => {
   const rows = db.prepare('SELECT * FROM job_alerts WHERE candidate_id=? ORDER BY created_at DESC').all(req.user.id);
   return ok(res, rows.map((r) => ({ ...r, isActive: !!r.is_active })));
 });
 
-// PATCH /job-alerts/:id
 router.patch('/job-alerts/:id', auth(), requireRoles('candidate'), (req, res) => {
   const id = parseId(req.params.id);
   if (!id) return fail(res, 400, 'Invalid alert ID.');
@@ -72,7 +68,6 @@ router.patch('/job-alerts/:id', auth(), requireRoles('candidate'), (req, res) =>
   return ok(res, { ...updated, isActive: !!updated.is_active }, 'Job alert updated.');
 });
 
-// DELETE /job-alerts/:id
 router.delete('/job-alerts/:id', auth(), requireRoles('candidate'), (req, res) => {
   const id = parseId(req.params.id);
   if (!id) return fail(res, 400, 'Invalid alert ID.');
