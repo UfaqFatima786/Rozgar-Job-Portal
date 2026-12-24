@@ -3,6 +3,7 @@ if (process.env.DISABLE_MONGO_SYNC !== '1') {
   process.env.DB_PATH = ':memory:';
 }
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -118,6 +119,13 @@ app.use('/api', apiRouter);
 
 // Serve the static client in production; local development uses the Vite dev server.
 const clientDir = path.join(__dirname, '..', 'client');
+if (!fs.existsSync(path.join(clientDir, 'index.html'))) {
+  app.get('/', (req, res) => ok(res, {
+    service: 'Rozgaar API',
+    status: 'online',
+    healthCheck: '/api/v1/health',
+  }));
+}
 app.use(express.static(clientDir));
 
 // SPA fallback for client routes
