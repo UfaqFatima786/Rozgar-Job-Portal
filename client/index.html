@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rozgaar – Job Portal &amp; Recruitment Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="tsparticles" aria-hidden="true"></div>
+
+<header><div class="wrap"><nav>
+  <a class="logo" href="#home" data-nav="home">Rozgaar</a>
+  <div class="nav-links hide-m" role="navigation" aria-label="Main navigation">
+    <a class="nav-link" href="#jobs" data-nav="home">Jobs</a>
+    <a class="nav-link" href="#companies" data-nav="companies">Companies</a>
+    <a class="nav-link" href="#help" data-nav="help">Help</a>
+  </div>
+  <button class="btn icon" id="theme" aria-label="Switch light or dark mode" title="Toggle theme">🌙</button>
+  <button class="btn icon notif-btn" id="notifBtn" hidden aria-label="Notifications" title="Notifications">
+    🔔<span class="badge-dot" id="notifBadge" hidden>0</span>
+  </button>
+  <button class="btn sm hide-m" id="msgBtn" hidden>Messages</button>
+  <button class="btn sm hide-m" id="postBtn">Post a job</button>
+  <div class="nav-auth">
+    <button class="btn sm" id="authBtn">Log in</button>
+    <button class="btn pri sm" id="signupBtn">Sign up</button>
+    <button class="btn sm" id="navLogout" hidden>Log out</button>
+  </div>
+</nav></div></header>
+
+<main id="top">
+  <!-- PUBLIC HOME & JOB SEARCH VIEW -->
+  <div id="viewHome">
+    <section class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+      <div class="wrap">
+        <h1>Find work that fits your life.</h1>
+        <p>Browse verified vacancies, upload your resume, track every recruitment stage, and connect directly with hiring teams.</p>
+        <div class="search" role="search">
+          <input id="q" placeholder="Job title, skill, or company" aria-label="Job title, skill, or company">
+          <input id="loc" placeholder="City (e.g. Karachi, Lahore)" aria-label="City">
+          <button class="btn pri" id="go">Search jobs</button>
+        </div>
+        <div class="stats">
+          <div><b data-count="jobs">0</b>open jobs</div>
+          <div><b data-count="companies">0</b>verified companies</div>
+          <div><b data-count="applications">0</b>applications sent</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <!-- Verification Banner for unverified logged-in users -->
+      <div id="verifyBanner" class="notice-banner" hidden>
+        <div>
+          <strong>Verify your email</strong>
+          <span>Verify your email address to unlock full application &amp; alert features.</span>
+        </div>
+        <div class="acts">
+          <button class="btn sm pri" id="openVerifyBtn">Verify email</button>
+        </div>
+      </div>
+
+      <!-- Recommended Jobs for logged-in Candidates -->
+      <section class="sec" id="recSec" hidden>
+        <div class="sec-head">
+          <div>
+            <h2>Recommended for you</h2>
+            <p class="sub">Matched from your candidate profile skills and preferences.</p>
+          </div>
+        </div>
+        <div class="rec-grid" id="recList"></div>
+      </section>
+
+      <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+      <section class="sec" id="jobs">
+        <div class="sec-head">
+          <div>
+            <h2 class="reveal">Latest jobs</h2>
+            <p class="sub reveal" id="count"></p>
+          </div>
+          <div class="acts">
+            <button class="btn sm" id="saveAlertBtn" hidden>+ Create job alert</button>
+          </div>
+        </div>
+
+        <div class="bar reveal">
+          <select id="type" aria-label="Employment type">
+            <option value="">All types</option>
+            <option>Full-time</option>
+            <option>Part-time</option>
+            <option>Contract</option>
+            <option>Internship</option>
+          </select>
+          <select id="mode" aria-label="Workplace mode">
+            <option value="">All modes</option>
+            <option>On-site</option>
+            <option>Hybrid</option>
+            <option>Remote</option>
+          </select>
+          <select id="exp" aria-label="Experience level">
+            <option value="">All levels</option>
+            <option>Entry</option>
+            <option>Junior</option>
+            <option>Mid</option>
+            <option>Senior</option>
+            <option>Lead</option>
+          </select>
+          <input id="salMin" type="number" min="0" placeholder="Min PKR/mo" aria-label="Minimum salary" class="bar-input">
+          <select id="datePosted" aria-label="Date posted">
+            <option value="">Any time</option>
+            <option value="24h">Last 24 hours</option>
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+          </select>
+          <select id="sort" aria-label="Sort">
+            <option value="publishedAt">Newest first</option>
+            <option value="salaryMax">Highest pay</option>
+            <option value="views">Most viewed</option>
+          </select>
+          <button class="btn sm" id="onlySaved">Saved jobs</button>
+          <button class="btn sm" id="clearFilters" hidden>Clear all</button>
+        </div>
+
+        <div id="filterChips" class="filter-chips" hidden></div>
+        <div class="list" id="list"></div>
+        <div id="pagination" class="pagination" hidden></div>
+      </section>
+
+      <section class="sec">
+        <h2 class="reveal">How it works</h2>
+        <p class="sub reveal">Structured recruitment from discovery to offer.</p>
+        <div class="how">
+          <div><h3>Build your profile</h3>Sign up as a Candidate, build your skills profile, and upload PDF/DOCX resumes.</div>
+          <div><h3>Apply &amp; track</h3>Submit tailored applications, get job alerts, and follow every pipeline stage in real time.</div>
+          <div><h3>Hire as a team</h3>Onboard your company, invite Recruiters, Hiring Managers &amp; Interviewers, and schedule interviews.</div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <h2>Hiring? Onboard your company today.</h2>
+        <p>Submit your company profile for verification and manage your entire recruitment pipeline.</p>
+        <div class="cta-acts">
+          <button class="btn" id="postBtn2">Post a job / Onboard company</button>
+          <button class="btn" id="browseCosBtn">Explore companies</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- COMPANIES DIRECTORY VIEW -->
+  <div id="viewCompanies" class="wrap sec" hidden>
+    <div class="sec-head">
+      <div>
+        <h2>Verified Companies</h2>
+        <p class="sub">Explore employers actively hiring on Rozgaar.</p>
+      </div>
+      <div class="acts">
+        <button class="btn sm" data-nav="home">← Back to jobs</button>
+        <button class="btn sm pri" id="onboardCoBtn">Register a company</button>
+      </div>
+    </div>
+    <div class="bar">
+      <input id="coSearch" placeholder="Search company name or city" class="bar-input wide">
+      <select id="coIndustry" aria-label="Filter by industry">
+        <option value="">All industries</option>
+        <option>Technology</option>
+        <option>Design</option>
+        <option>Marketing</option>
+        <option>Sales</option>
+        <option>Finance</option>
+        <option>Education</option>
+        <option>Healthcare</option>
+      </select>
+    </div>
+    <div id="companiesList" class="cards-grid"></div>
+  </div>
+
+  <!-- COMPANY PUBLIC PROFILE VIEW -->
+  <div id="viewCompanyDetail" class="wrap sec" hidden></div>
+
+  <!-- JOB DETAIL VIEW -->
+  <div id="viewJobDetail" class="wrap sec" hidden></div>
+
+  <!-- HELP & ABOUT VIEW -->
+  <div id="viewHelp" class="wrap sec" hidden>
+    <div class="sec-head">
+      <div>
+        <h2>Help Centre &amp; Platform Guide</h2>
+        <p class="sub">Roles, recruitment workflow, and demo credentials for testing every portal view.</p>
+      </div>
+      <button class="btn sm" data-nav="home">← Back to jobs</button>
+    </div>
+    <div class="how" style="margin-bottom:24px">
+      <div><h3>Candidate</h3>Search &amp; save jobs, set alerts, upload resumes with skill extraction, apply, track timeline &amp; attend interviews.</div>
+      <div><h3>Company Team</h3>Company Admin manages staff &amp; profile; Recruiter publishes jobs &amp; schedules interviews; Hiring Manager approves decisions; Interviewer submits scorecards.</div>
+      <div><h3>Platform Super Admin</h3>Verifies company onboarding requests, moderates reported jobs, manages users, categories &amp; audit logs.</div>
+    </div>
+    <div class="chart-card">
+      <h3>Ready-to-Test Demo Accounts (Password: <code>Rozgaar@123</code>)</h3>
+      <div class="demo-grid" id="helpDemoAccounts"></div>
+    </div>
+  </div>
+
+  <!-- ROLE-SPECIFIC WORKSPACE / DASHBOARD VIEW -->
+  <div id="viewWorkspace" class="wrap sec" hidden></div>
+
+  <!-- ACCESS DENIED & NOT FOUND VIEWS -->
+  <div id="viewDenied" class="wrap sec" hidden>
+    <div class="empty">
+      <h2>Access Denied</h2>
+      <p class="sub">You do not have permission to view this section. Please log in with an authorized role.</p>
+      <button class="btn pri" data-nav="home">Return home</button>
+    </div>
+  </div>
+  <div id="viewNotFound" class="wrap sec" hidden>
+    <div class="empty">
+      <h2>Page Not Found</h2>
+      <p class="sub">The page or listing you requested could not be found.</p>
+      <button class="btn pri" data-nav="home">Return home</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>© 2026 Rozgaar – Full-Stack Job Portal &amp; Recruitment Platform</span>
+    <span class="footer-links">
+      <a href="#jobs" data-nav="home">Jobs</a> ·
+      <a href="#companies" data-nav="companies">Companies</a> ·
+      <a href="#help" data-nav="help">Help &amp; Demo Accounts</a>
+    </span>
+  </div>
+</footer>
+
+<!-- AUTH DIALOG (Login, Candidate Register, Forgot/Reset, Email Verify, Quick Demo Fill) -->
+<dialog id="dAuth">
+  <form id="fAuth">
+    <h2 id="aTitle">Log in</h2>
+    <p class="sub" id="aSubtitle"></p>
+    <div id="nameRow" hidden><label for="aName">Full name</label><input id="aName" placeholder="Zainab Ali"></div>
+    <div id="phoneRow" hidden><label for="aPhone">Phone (optional)</label><input id="aPhone" placeholder="+92-300-0000000"></div>
+    <div id="emailRow"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div id="passRow"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="At least 8 chars with letters &amp; numbers"></div>
+    <div id="tokenRow" hidden><label for="aToken">Verification / Reset Token</label><input id="aToken" placeholder="Paste token here"></div>
+    <div id="tokenPreview" class="token-hint" hidden></div>
+    <div id="demoQuickRow" class="demo-pills">
+      <small>Quick demo fill:</small>
+      <button type="button" class="chip" data-demo="candidate@rozgaar.pk">Candidate</button>
+      <button type="button" class="chip" data-demo="recruiter@systemshub.pk">Recruiter</button>
+      <button type="button" class="chip" data-demo="companyadmin@systemshub.pk">Company Admin</button>
+      <button type="button" class="chip" data-demo="manager@systemshub.pk">Hiring Mgr</button>
+      <button type="button" class="chip" data-demo="interviewer@systemshub.pk">Interviewer</button>
+      <button type="button" class="chip" data-demo="superadmin@rozgaar.pk">Super Admin</button>
+    </div>
+    <div class="err" id="aErr" role="alert"></div>
+    <div class="row">
+      <button type="button" class="btn sm" id="aForgotBtn">Forgot password?</button>
+      <button type="button" class="btn sm" id="aSwitch">Create candidate account</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn pri" id="aSubmit" type="submit">Log in</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- CREATE / EDIT JOB DIALOG -->
+<dialog id="dPost" class="wide-dialog">
+  <form id="fPost">
+    <h2 id="postDialogTitle">Post a job</h2>
+    <input type="hidden" id="pEditId">
+    <div class="form-grid">
+      <div><label for="pTitle">Job title</label><input id="pTitle" required placeholder="e.g. Frontend Developer"></div>
+      <div><label for="pLoc">City / Location</label><input id="pLoc" required placeholder="e.g. Karachi"></div>
+      <div><label for="pCat">Category</label><select id="pCat"></select></div>
+      <div><label for="pType">Employment type</label><select id="pType"><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+      <div><label for="pMode">Workplace mode</label><select id="pMode"><option>On-site</option><option>Hybrid</option><option>Remote</option></select></div>
+      <div><label for="pExp">Experience level</label><select id="pExp"><option>Entry</option><option>Junior</option><option selected>Mid</option><option>Senior</option><option>Lead</option></select></div>
+      <div><label for="pSalMin">Min salary (PKR/mo)</label><input id="pSalMin" type="number" min="0" required></div>
+      <div><label for="pSalMax">Max salary (PKR/mo)</label><input id="pSalMax" type="number" min="0" required></div>
+      <div><label for="pDeadline">Application deadline</label><input id="pDeadline" type="date" required></div>
+      <div><label for="pSkills">Skills (comma separated)</label><input id="pSkills" placeholder="React, JavaScript, SQL"></div>
+    </div>
+    <label for="pDesc">Description</label><textarea id="pDesc" rows="3" required></textarea>
+    <label for="pReqs">Requirements (one per line)</label><textarea id="pReqs" rows="2" placeholder="2+ years experience&#10;Strong communication skills"></textarea>
+    <div class="err" id="pErr" role="alert"></div>
+    <div class="row">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="button" class="btn" id="pSaveDraft">Save draft</button>
+      <button class="btn pri" type="submit">Publish job</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- APPLY TO JOB DIALOG -->
+<dialog id="dApply">
+  <form id="fApply">
+    <h2 id="apTitle">Apply</h2>
+    <p class="sub" id="apDesc"></p>
+    <label for="apName">Full name</label><input id="apName" required>
+    <label for="apEmail">Email</label><input id="apEmail" type="email" required>
+    <label for="apResume">Select Resume</label>
+    <select id="apResume"><option value="">No uploaded resume (profile only)</option></select>
+    <label for="apNote">Cover letter / Why are you a good fit?</label>
+    <textarea id="apNote" rows="4" required placeholder="Share relevant experience and projects..."></textarea>
+    <div class="err" id="apErr" role="alert"></div>
+    <div class="row">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn pri" type="submit">Send application</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- COMPANY ONBOARDING DIALOG -->
+<dialog id="dCompanyOnboard">
+  <form id="fCompanyOnboard">
+    <h2>Onboard Your Company</h2>
+    <p class="sub">Submit your organization details for Platform Super Admin verification.</p>
+    <div class="form-grid">
+      <div><label for="coName">Company name</label><input id="coName" required></div>
+      <div><label for="coInd">Industry</label><select id="coInd"><option>Technology</option><option>Design</option><option>Marketing</option><option>Sales</option><option>Finance</option><option>Education</option><option>Healthcare</option></select></div>
+      <div><label for="coLoc">Headquarters city</label><input id="coLoc" required placeholder="Karachi"></div>
+      <div><label for="coSize">Company size</label><select id="coSize"><option>1-10</option><option selected>11-50</option><option>51-200</option><option>201-500</option><option>500+</option></select></div>
+    </div>
+    <label for="coWeb">Website</label><input id="coWeb" placeholder="https://company.pk">
+    <label for="coDesc">About the company</label><textarea id="coDesc" rows="3" required></textarea>
+    <label for="coBenefits">Benefits (comma separated)</label><input id="coBenefits" placeholder="Health Insurance, Flexible Hours, Learning Budget">
+    <div class="err" id="coErr" role="alert"></div>
+    <div class="row">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn pri" type="submit">Submit for verification</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- NOTIFICATIONS DIALOG -->
+<dialog id="dNotif" class="wide-dialog">
+  <div class="sec-head">
+    <h2>Notifications</h2>
+    <button type="button" class="btn sm" id="markAllReadBtn">Mark all read</button>
+  </div>
+  <div id="notifList" class="stack-list"></div>
+  <div class="row"><button type="button" class="btn" data-close>Close</button></div>
+</dialog>
+
+<!-- MESSAGES DIALOG -->
+<dialog id="dMessages" class="dashboard-dialog">
+  <h2>Messages</h2>
+  <div class="msg-layout">
+    <div id="convList" class="conv-list"></div>
+    <div class="conv-thread">
+      <div id="convHeader" class="sub">Select a conversation</div>
+      <div id="msgThread" class="msg-thread"></div>
+      <form id="fSendMsg" class="msg-form" hidden>
+        <input id="msgInput" placeholder="Write a message..." required>
+        <button class="btn pri sm" type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+  <div class="row"><button type="button" class="btn" data-close>Close</button></div>
+</dialog>
+
+<!-- REPORT JOB DIALOG -->
+<dialog id="dReport">
+  <form id="fReport">
+    <h2>Report Job Listing</h2>
+    <input type="hidden" id="repJobId">
+    <label for="repReason">Reason</label>
+    <select id="repReason">
+      <option>Misleading salary or description</option>
+      <option>Suspected spam or scam</option>
+      <option>Duplicate listing</option>
+      <option>Inappropriate content</option>
+    </select>
+    <label for="repDetails">Additional details</label>
+    <textarea id="repDetails" rows="3" placeholder="Explain what seems suspicious..."></textarea>
+    <div class="err" id="repErr" role="alert"></div>
+    <div class="row">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button class="btn pri" type="submit">Submit report</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- GENERIC DETAIL / MODAL DIALOG (Timeline, Candidate Review, Interview Schedule, Feedback) -->
+<dialog id="dDetail" class="dashboard-dialog">
+  <h2 id="detailTitle">Details</h2>
+  <div id="detailBody"></div>
+  <div class="row"><button type="button" class="btn" data-close>Close</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

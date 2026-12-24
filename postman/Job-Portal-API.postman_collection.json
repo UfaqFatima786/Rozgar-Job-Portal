@@ -1,0 +1,226 @@
+{
+  "info": {
+    "name": "Rozgaar Job Portal & Recruitment Platform API",
+    "_postman_id": "rozgaar-job-portal-v1",
+    "description": "Full-stack Job Portal API covering Auth, RBAC, Companies, Candidate Profile & Resumes, Job Search & CRUD, Applications Pipeline, Interviews & Feedback, Moderation, Reports, and Negative Security Tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "candidateToken", "value": "" },
+    { "key": "recruiterToken", "value": "" },
+    { "key": "companyAdminToken", "value": "" },
+    { "key": "hiringManagerToken", "value": "" },
+    { "key": "interviewerToken", "value": "" },
+    { "key": "superAdminToken", "value": "" },
+    { "key": "jobId", "value": "1" },
+    { "key": "applicationId", "value": "1" },
+    { "key": "interviewId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & Security",
+      "item": [
+        {
+          "name": "Login as Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"candidate@rozgaar.pk\",\n  \"password\": \"Rozgaar@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login as Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"recruiter@systemshub.pk\",\n  \"password\": \"Rozgaar@123\"\n}" }
+          }
+        },
+        {
+          "name": "Login as Platform Super Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"superadmin@rozgaar.pk\",\n  \"password\": \"Rozgaar@123\"\n}" }
+          }
+        },
+        {
+          "name": "Register Attempt with Privileged Role (Expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Attacker\",\n  \"email\": \"attacker@test.pk\",\n  \"password\": \"TestPass123\",\n  \"role\": \"super_admin\"\n}" }
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Companies & Staff",
+      "item": [
+        {
+          "name": "List Verified Companies",
+          "request": { "method": "GET", "url": "{{baseUrl}}/companies" }
+        },
+        {
+          "name": "Get Company Details & Jobs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/companies/1" }
+        },
+        {
+          "name": "List Company Members (Company Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{companyAdminToken}}" }],
+            "url": "{{baseUrl}}/companies/1/members"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Candidate Profile & Resumes",
+      "item": [
+        {
+          "name": "Get Candidate Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/candidate/profile"
+          }
+        },
+        {
+          "name": "Get ImageKit Signed Upload Auth",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/uploads/auth"
+          }
+        },
+        {
+          "name": "List Candidate Resumes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/candidate/resumes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Jobs & Search",
+      "item": [
+        {
+          "name": "Search Jobs with Multi-Filters",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/jobs?page=1&limit=10&search=Frontend&workplaceMode=Hybrid&sortBy=publishedAt&order=desc"
+          }
+        },
+        {
+          "name": "Recommended Jobs (Candidate)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/jobs/recommended"
+          }
+        },
+        {
+          "name": "Create Job (Recruiter)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{recruiterToken}}" }
+            ],
+            "url": "{{baseUrl}}/jobs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Full Stack Engineer\",\n  \"location\": \"Karachi\",\n  \"category\": \"Technology\",\n  \"employmentType\": \"Full-time\",\n  \"workplaceMode\": \"Hybrid\",\n  \"experienceLevel\": \"Mid\",\n  \"salaryMin\": 160000,\n  \"salaryMax\": 220000,\n  \"skills\": [\"React\", \"Node.js\", \"SQL\"],\n  \"description\": \"Build end-to-end features across Rozgaar.\",\n  \"publish\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Applications & Pipeline",
+      "item": [
+        {
+          "name": "List Candidate Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/candidate/applications"
+          }
+        },
+        {
+          "name": "Get Application Detail (Candidate - No Internal Notes)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/applications/{{applicationId}}"
+          }
+        },
+        {
+          "name": "Update Application Stage (Recruiter)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{recruiterToken}}" }
+            ],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Assessment\",\n  \"note\": \"Moving candidate to technical assessment.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Interviews, Admin & Negative RBAC Tests",
+      "item": [
+        {
+          "name": "List Interviews",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{interviewerToken}}" }],
+            "url": "{{baseUrl}}/interviews"
+          }
+        },
+        {
+          "name": "Candidate Reads Interview Feedback (Expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/interviews/{{interviewId}}/feedback"
+          }
+        },
+        {
+          "name": "Candidate Calls Super Admin Endpoint (Expect 403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{candidateToken}}" }],
+            "url": "{{baseUrl}}/admin/companies/pending"
+          }
+        },
+        {
+          "name": "Super Admin Platform Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{superAdminToken}}" }],
+            "url": "{{baseUrl}}/dashboard/platform"
+          }
+        }
+      ]
+    }
+  ]
+}
